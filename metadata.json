@@ -1,0 +1,6 @@
+{
+  "name": "RetroStereo",
+  "description": "No Commercials — Non-Stop English & Spanish Hits from the 60s, 70s, 80s, 90s & 2000s. Live online radio PWA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

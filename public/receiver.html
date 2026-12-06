@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RetroStereo — Live Cast Receiver</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #0b0d14;
+        overflow: hidden;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      cast-media-player {
+        --background-color: #0b0d14;
+        --splash-color: #0b0d14;
+        --splash-image: url("/assets/aistudio/Retrosterwo_Official_Banner_414a4721.jpeg");
+        --splash-size: cover;
+        --logo-image: url("/pwa-512x512.png");
+        --playback-logo-image: url("/pwa-512x512.png");
+        --watermark-image: url("/pwa-192x192.png");
+        --watermark-position: top right;
+        --watermark-size: 64px 64px;
+        --progress-color: #ff7a2f;
+        --buffering-spinner-color: #38bdf8;
+        --font-family: "Segoe UI", Roboto, sans-serif;
+      }
+    </style>
+    <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  </head>
+  <body>
+    <cast-media-player></cast-media-player>
+
+    <script>
+      (function () {
+        const METADATA_NAMESPACE = "urn:x-cast:com.retrostereo.metadata";
+        const METADATA_URL = "https://stream.retrostereo.vip/status-json.xsl";
+        const STATION_NAME = "RetroStereo";
+        const DEFAULT_TAGLINE = "No Commercials · Non-Stop English & Spanish Hits";
+        const POLL_INTERVAL_MS = 10000;
+
+        const context = cast.framework.CastReceiverContext.getInstance();
+        const playerManager = context.getPlayerManager();
+        const artworkCache = {};
+
+        let lastKey = "";
+        let pollTimer = null;
+
+        function getArtworkUrl(customUrl) {
+          if (customUrl && typeof customUrl === "string") return customUrl;
+          return window.location.origin + "/pwa-512x512.png";
+        }
+
+        function applyTrackMetadata(title, artist, artworkUrl) {
+          const mediaInfo = playerManager.getMediaInformation();
+          if (!mediaInfo) return;
+
+          const cleanTitle = (title || "Live Broadcast").trim();
+          const cleanArtist = (artist || DEFAULT_TAGLINE).trim();
+          const cleanArt = getArtworkUrl(artworkUrl);
+          const nextKey = cleanTitle + "||" + cleanArtist + "||" + cleanArt;
+
+          if (nextKey === lastKey) return;
+          lastKey = nextKey;
+
+          const metadata = new cast.framework.messages.MusicTrackMediaMetadata();
+          metadata.title = cleanTitle;
+          metadata.artist = cleanArtist;
+          metadata.albumName = STATION_NAME;
+          metadata.images = [new cast.framework.messages.Image(cleanArt)];
+
+          mediaInfo.metadata = metadata;
+          playerManager.setMediaInformation(mediaInfo, true);
+        }
+
+        function splitCombinedTitle(raw) {
+          const cleaned = (raw || "").trim();
+          if (!cleaned) {
+            return { title: "Live Broadcast", artist: DEFAULT_TAGLINE };
+          }
+          const idx = cleaned.indexOf(" - ");
+          if (idx > 0) {
+            const artist = cleaned.slice(0, idx).trim();
+            const title = cleaned.slice(idx + 3).trim();
+            if (artist && title) {
+              return { title: title, artist: artist };
+            }
+          }
+          return { title: cleaned, artist: STATION_NAME };
+        }
+
+        async function lookupAlbumArtwork(artist, title) {
+          if (!title || title === "Live Broadcast") return null;
+          const query =
+            artist && artist !== STATION_NAME ? artist + " " + title : title;
+          const key = query.toLowerCase();
+          if (Object.prototype.hasOwnProperty.call(artworkCache, key)) {
+            return artworkCache[key];
+          }
+
+          try {
+            const url =
+              "https://itunes.apple.com/search?term=" +
+              encodeURIComponent(query) +
+              "&media=music&entity=song&limit=1";
+            const res = await fetch(url, { method: "GET", mode: "cors" });
+            if (!res.ok) {
+              artworkCache[key] = null;
+              return null;
+            }
+            const json = await res.json();
+            const rawArt =
+              json &&
+              json.results &&
+              json.results[0] &&
+              json.results[0].artworkUrl100;
+            const highRes = rawArt
+              ? rawArt.replace("100x100bb", "600x600bb")
+              : null;
+            artworkCache[key] = highRes;
+            return highRes;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        async function pollIcecastMetadata() {
+          try {
+            const response = await fetch(METADATA_URL + "?_ts=" + Date.now(), {
+              method: "GET",
+              mode: "cors",
+              cache: "no-store",
+            });
+            if (!response.ok) return;
+            const data = await response.json();
+            const icestats = data && data.icestats;
+            if (!icestats || !icestats.source) return;
+
+            const source = Array.isArray(icestats.source)
+              ? icestats.source[0]
+              : icestats.source;
+            if (!source) return;
+
+            const rawTitle = (source.title || source.yp_currently_playing || "").trim();
+            if (
+              !rawTitle ||
+              ["updinfo", "unknown", "none", "null"].includes(rawTitle.toLowerCase())
+            ) {
+              applyTrackMetadata("Live Broadcast", DEFAULT_TAGLINE);
+              return;
+            }
+
+            const parsed = splitCombinedTitle(rawTitle);
+            const art = await lookupAlbumArtwork(parsed.artist, parsed.title);
+            applyTrackMetadata(parsed.title, parsed.artist, art);
+          } catch (e) {
+            // Keep existing metadata if transient poll fails
+          }
+        }
+
+        playerManager.setMessageInterceptor(
+          cast.framework.messages.MessageType.LOAD,
+          function (loadRequestData) {
+            if (loadRequestData && loadRequestData.media) {
+              loadRequestData.media.streamType = cast.framework.messages.StreamType.LIVE;
+              loadRequestData.media.duration = -1;
+
+              if (!loadRequestData.media.metadata) {
+                const fallbackMeta = new cast.framework.messages.MusicTrackMediaMetadata();
+                fallbackMeta.title = "Live Broadcast";
+                fallbackMeta.artist = DEFAULT_TAGLINE;
+                fallbackMeta.albumName = STATION_NAME;
+                fallbackMeta.images = [new cast.framework.messages.Image(getArtworkUrl())];
+                loadRequestData.media.metadata = fallbackMeta;
+              }
+            }
+            return loadRequestData;
+          }
+        );
+
+        playerManager.addEventListener(
+          cast.framework.events.EventType.PLAYER_LOAD_COMPLETE,
+          function () {
+            pollIcecastMetadata();
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(pollIcecastMetadata, POLL_INTERVAL_MS);
+          }
+        );
+
+        context.addCustomMessageListener(METADATA_NAMESPACE, function (customEvent) {
+          const payload = customEvent && customEvent.data;
+          if (!payload || typeof payload !== "object") return;
+          applyTrackMetadata(payload.title, payload.artist, payload.artwork);
+        });
+
+        const options = new cast.framework.CastReceiverOptions();
+        options.disableIdleTimeout = false;
+        context.start(options);
+      })();
+    </script>
+  </body>
+</html>
