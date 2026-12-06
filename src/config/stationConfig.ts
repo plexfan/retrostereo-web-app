@@ -24,10 +24,11 @@ export const STATION_CONFIG = {
     import.meta.env.VITE_METADATA_URL ||
     'https://stream.retrostereo.vip/status-json.xsl',
 
+  /** Canonical public domain for RetroStereo */
+  CANONICAL_URL: 'https://retrostereo.vip',
+
   /** Canonical station URL shared via native Share Sheet or copied to clipboard */
-  SHARE_URL:
-    import.meta.env.VITE_SHARE_URL ||
-    (typeof window !== 'undefined' ? window.location.origin : 'https://retrostereo.vip'),
+  SHARE_URL: import.meta.env.VITE_SHARE_URL || 'https://retrostereo.vip',
 
   /** Station display name shown in header, lock screen, and share messages */
   STATION_NAME: 'RetroStereo',

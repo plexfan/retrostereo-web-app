@@ -7,11 +7,16 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #0b0d14;
+  }
+
   html,
   body,
   #root {
-    height: 100%;
-    overflow: hidden;
+    min-height: 100%;
+    overflow-x: clip;
     background-color: #0b0d14;
     color: #f1f5f9;
     font-family: var(--font-sans);
