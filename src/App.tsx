@@ -1,4 +1,4 @@
-import {Cast, Download, Share2, Volume2, VolumeX, WifiOff, X} from 'lucide-react';
+import {Cast, Download, Share2, Square, Volume2, VolumeX, WifiOff, X} from 'lucide-react';
 import React, {useCallback, useEffect, useState} from 'react';
 import {CastSheet} from './components/CastSheet';
 import {EqualizerBars} from './components/EqualizerBars';
@@ -40,6 +40,7 @@ export default function App() {
     castVolume,
     isCastMuted,
     requestCastSession,
+    stopCastSession,
     toggleCastPlayPause,
     changeCastVolume,
     toggleCastMute,
@@ -149,6 +150,11 @@ export default function App() {
   }, [canPromptNative, promptNativeInstall]);
 
   const handleCastAction = useCallback(async () => {
+    if (isCastSessionActive) {
+      stopCastSession();
+      return;
+    }
+
     if (isCastSdkReady) {
       const castResult = await requestCastSession();
       if (castResult === 'prompted') {
@@ -160,7 +166,7 @@ export default function App() {
     if (result === 'fallback') {
       setIsCastSheetOpen(true);
     }
-  }, [isCastSdkReady, requestCastSession, triggerCast]);
+  }, [isCastSdkReady, isCastSessionActive, requestCastSession, stopCastSession, triggerCast]);
 
   const showInstallHelper = !isInstalled && !isBannerDismissed;
   const effectiveStatus = isCastSessionActive
@@ -428,22 +434,36 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => void handleCastAction()}
-                  aria-label={effectiveIsCasting ? 'Broadcasting to nearby speaker' : 'Broadcast to nearby speaker or device'}
+                  aria-label={
+                    isCastSessionActive
+                      ? 'Stop casting to speaker'
+                      : effectiveIsCasting
+                        ? 'Change or stop speaker output'
+                        : 'Cast to nearby speaker or device'
+                  }
                   aria-pressed={effectiveIsCasting}
-                  title="Play on nearby speaker or device"
+                  title={
+                    isCastSessionActive
+                      ? 'Stop casting to speaker'
+                      : 'Play on nearby speaker or device'
+                  }
                   className={`flex min-h-[44px] max-w-[260px] items-center justify-center gap-2 rounded-xl border px-4 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8] ${
                     effectiveIsCasting
-                      ? 'border-[#38bdf8]/45 bg-[#38bdf8]/15 text-[#38bdf8]'
+                      ? 'border-[#38bdf8]/45 bg-[#38bdf8]/15 text-[#38bdf8] hover:bg-[#38bdf8]/25'
                       : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.09] hover:text-white'
                   }`}
                 >
-                  <Cast className="h-4 w-4 shrink-0" />
+                  {isCastSessionActive ? (
+                    <Square className="h-3.5 w-3.5 shrink-0 fill-current" />
+                  ) : (
+                    <Cast className="h-4 w-4 shrink-0" />
+                  )}
                   <span className="text-xs font-medium truncate">
-                    {effectiveIsCasting
-                      ? castDeviceName
-                        ? `Casting · ${castDeviceName}`
-                        : 'Casting to Speaker'
-                      : 'Cast to Speaker'}
+                    {isCastSessionActive
+                      ? 'Stop Casting'
+                      : effectiveIsCasting
+                        ? 'Change Speaker'
+                        : 'Cast to Speaker'}
                   </span>
                 </button>
 

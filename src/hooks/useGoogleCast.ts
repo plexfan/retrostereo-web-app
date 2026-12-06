@@ -51,6 +51,7 @@ interface CastContextLike {
   ) => void;
   getCurrentSession: () => CastSessionLike | null;
   requestSession: () => Promise<void>;
+  endCurrentSession?: (stopCasting: boolean) => void;
 }
 
 interface RemotePlayerLike {
@@ -397,6 +398,27 @@ export function useGoogleCast(metadata: TrackMetadata, onSessionStarted?: () => 
     controller.muteOrUnmute();
   }, []);
 
+  const stopCastSession = useCallback(() => {
+    const framework = window.cast?.framework;
+    const castContext = framework?.CastContext.getInstance();
+    const session = castContext?.getCurrentSession();
+
+    try {
+      if (session) {
+        session.endSession(true);
+      } else if (castContext?.endCurrentSession) {
+        castContext.endCurrentSession(true);
+      }
+    } catch {
+      // Ignore Cast SDK teardown errors
+    }
+
+    setIsCastSessionActive(false);
+    setIsCastPlaying(false);
+    setIsCastBuffering(false);
+    setCastDeviceName(null);
+  }, []);
+
   return {
     isCastSdkReady,
     isCastSessionActive,
@@ -406,6 +428,7 @@ export function useGoogleCast(metadata: TrackMetadata, onSessionStarted?: () => 
     castVolume,
     isCastMuted,
     requestCastSession,
+    stopCastSession,
     toggleCastPlayPause,
     changeCastVolume,
     toggleCastMute,
