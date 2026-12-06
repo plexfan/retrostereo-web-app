@@ -25,12 +25,24 @@ interface LandingPageProps {
   onInstallAction: () => void;
   onOpenCastGuide: () => void;
   onOpenCompactMode: () => void;
+  onOpenAbout: () => void;
   canPromptNative: boolean;
   isInstalled: boolean;
   platform: PlatformKind;
 }
 
-const DECADE_ITEMS = ['1960s', '1970s', '1980s', '1990s', '2000s'] as const;
+const DECADE_ITEMS = ['60s', '70s', '80s', '90s', '2000s'] as const;
+const GENRE_ITEMS = [
+  'Classic Rock',
+  'R&B',
+  'Disco',
+  'Latin Pop',
+  'Latin Oldies',
+  'Rock en Español',
+  'Salsa',
+  'Merengue',
+  'Cumbia',
+] as const;
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   playerProps,
@@ -43,6 +55,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onInstallAction,
   onOpenCastGuide,
   onOpenCompactMode,
+  onOpenAbout,
   canPromptNative,
   isInstalled,
   platform,
@@ -94,10 +107,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               Listen Live
             </a>
             <a
-              href="#decades"
+              href="#about"
               className="shrink-0 whitespace-nowrap underline-offset-4 transition-colors hover:text-white hover:underline"
             >
-              Decades
+              About
             </a>
             <a
               href="#devices"
@@ -172,10 +185,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </h1>
 
                 <p className="max-w-xl text-base leading-relaxed text-slate-300">
-                  Tune in directly at{' '}
-                  <span className="font-medium text-white">retrostereo.vip</span> for
-                  commercial-free English and Spanish classics—built to play smoothly on your
-                  phone, in your car, and on Google Home speakers.
+                  Hand-picked songs from the 1960s through the 2000s in crisp, high-quality stereo
+                  sound—Classic Rock, R&amp;B, and Disco alongside Latin Pop, Latin Oldies, Rock en
+                  Español, Salsa, Merengue, and Cumbia at{' '}
+                  <span className="font-medium text-white">retrostereo.vip</span>.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -241,47 +254,77 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
-        {/* 2. Station Rotation & Capabilities (Asymmetric Bento Grid) */}
-        <section id="decades" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-          <div className="max-w-2xl space-y-2.5">
-            <p className="text-xs sm:text-sm font-medium tracking-wide text-[#d4a96a]">
-              Station Rotation
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white [text-wrap:balance]">
-              Five Decades in Two Languages
-            </h2>
-            <p className="text-sm sm:text-base leading-relaxed text-slate-300">
-              Built for listeners who want familiar hits back-to-back without ad interruptions,
-              talk blocks, or complicated logins.
-            </p>
+        {/* 2. About RetroStereo & Clean Genre Strip (Asymmetric Bento Grid) */}
+        <section id="about" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="max-w-3xl space-y-2.5">
+              <p className="text-xs sm:text-sm font-medium tracking-wide text-[#d4a96a]">
+                About RetroStereo
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white [text-wrap:balance]">
+                Hand-Picked Classics in Crisp Stereo Sound
+              </h2>
+              <p className="text-sm sm:text-base leading-relaxed text-slate-300">
+                {STATION_CONFIG.DESCRIPTION}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenAbout}
+              className="flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center self-start whitespace-nowrap rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 text-xs sm:text-sm font-medium text-slate-200 transition-colors hover:bg-white/[0.09] hover:text-white sm:self-end"
+            >
+              Station Details
+            </button>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-12">
+          {/* Clean Genre & Decade Tag Strip */}
+          <div
+            aria-label="Decades and genres"
+            className="mt-6 rounded-xl border border-white/10 bg-[#111522] px-4 py-3.5 text-xs sm:text-sm leading-relaxed text-slate-200"
+          >
+            <span className="font-mono font-semibold text-[#ff8c42]">
+              {DECADE_ITEMS.join(' • ')}
+            </span>
+            <span className="mx-2.5 text-slate-500" aria-hidden="true">
+              |
+            </span>
+            <span className="text-slate-200">{GENRE_ITEMS.join(' • ')}</span>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-12">
             <article className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#111522] p-6 md:col-span-7">
               <div className="space-y-3">
                 <span className="font-mono text-xs font-semibold tabular-nums text-[#ff8c42]">
                   01.
                 </span>
                 <h3 className="text-xl font-semibold text-white">
-                  Zero Commercial Breaks, 24 Hours a Day
+                  Zero Commercial Breaks, 24/7
                 </h3>
                 <p className="max-w-xl text-sm sm:text-base leading-relaxed text-slate-300">
-                  Continuous music programming from the 1960s through the 2000s. Press play once at
-                  retrostereo.vip and enjoy uninterrupted classics all day or night.
+                  Every song is curated one track at a time from the 1960s through the 2000s in
+                  crisp stereo sound—no ad blocks or interruptions at retrostereo.vip.
                 </p>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/[0.08] pt-4 font-mono text-xs tabular-nums text-slate-300">
-                {DECADE_ITEMS.map((decade, idx) => (
-                  <React.Fragment key={decade}>
-                    {idx > 0 && (
-                      <span aria-hidden="true" className="text-slate-600">
-                        ·
-                      </span>
-                    )}
-                    <span>{decade}</span>
-                  </React.Fragment>
-                ))}
+              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-white/[0.08] pt-4 font-mono text-xs tabular-nums text-slate-300">
+                <span>1960s</span>
+                <span aria-hidden="true" className="text-slate-600">
+                  ·
+                </span>
+                <span>1970s</span>
+                <span aria-hidden="true" className="text-slate-600">
+                  ·
+                </span>
+                <span>1980s</span>
+                <span aria-hidden="true" className="text-slate-600">
+                  ·
+                </span>
+                <span>1990s</span>
+                <span aria-hidden="true" className="text-slate-600">
+                  ·
+                </span>
+                <span>2000s</span>
               </div>
             </article>
 
@@ -291,16 +334,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   02.
                 </span>
                 <h3 className="text-xl font-semibold text-white">
-                  English &amp; Spanish Classics Side by Side
+                  Bilingual English &amp; Spanish Mix
                 </h3>
                 <p className="text-sm sm:text-base leading-relaxed text-slate-300">
-                  Rock, pop, disco, freestyle, and synth mixed effortlessly alongside iconic Spanish
-                  ballads, rock en español, and Latin dance favorites.
+                  Classic Rock, R&amp;B, and Disco alongside Latin Pop, Latin Oldies, Rock en
+                  Español, Salsa, Merengue, and Cumbia in one continuous broadcast.
                 </p>
               </div>
 
               <p className="mt-6 border-t border-white/[0.08] pt-4 text-xs font-medium text-slate-400">
-                Bilingual rotation · Curated for all-day listening
+                Hand-picked one track at a time
               </p>
             </article>
 
@@ -543,9 +586,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <a href="#player" className="whitespace-nowrap hover:text-white">
               Listen Live
             </a>
-            <a href="#decades" className="whitespace-nowrap hover:text-white">
-              Decades
+            <a href="#about" className="whitespace-nowrap hover:text-white">
+              About
             </a>
+            <button
+              type="button"
+              onClick={onOpenAbout}
+              className="cursor-pointer whitespace-nowrap hover:text-white"
+            >
+              Station Info
+            </button>
             <a href="#devices" className="whitespace-nowrap hover:text-white">
               Devices
             </a>

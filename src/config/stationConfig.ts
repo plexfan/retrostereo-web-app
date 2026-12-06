@@ -36,8 +36,16 @@ export const STATION_CONFIG = {
   /** Station tagline shown in the player and share invite message */
   TAGLINE: 'No Commercials · Non-Stop English & Spanish Hits',
 
+  /** Full editorial station description for About section, About modal, and metadata */
+  DESCRIPTION:
+    'RetroStereo is a 24/7 commercial-free online radio station featuring hand-picked songs from the 1960s, 1970s, 1980s, 1990s, and 2000s in crisp, high-quality stereo sound. Streaming a bilingual blend of Latin Pop, Latin Oldies, Rock en Español, Salsa, Merengue, and Cumbia alongside Classic Rock, R&B, and Disco—curated one track at a time with zero commercials.',
+
   /** Era subtitle displayed beneath the brand identity */
   ERAS: '60s · 70s · 80s · 90s · 2000s',
+
+  /** Clean genre & decade tag strip displayed in About section and About modal */
+  GENRE_STRIP:
+    '60s • 70s • 80s • 90s • 2000s | Classic Rock • R&B • Disco • Latin Pop • Latin Oldies • Rock en Español • Salsa • Merengue • Cumbia',
 
   /** How often (in milliseconds) to poll METADATA_URL (10 seconds) */
   METADATA_POLL_INTERVAL_MS: 10_000,

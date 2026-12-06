@@ -16,6 +16,7 @@ interface MobilePlayerViewProps {
   platform: PlatformKind;
   onInstallAction: () => void;
   onDismissBanner: () => void;
+  onOpenAbout: () => void;
   onSwitchToLanding?: () => void;
 }
 
@@ -31,6 +32,7 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
   platform,
   onInstallAction,
   onDismissBanner,
+  onOpenAbout,
   onSwitchToLanding,
 }) => {
   return (
@@ -60,7 +62,13 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
       {/* 1. Compact Top Header */}
       <header className="relative z-20 shrink-0 border-b border-white/[0.08] bg-[#0b0d14]/75 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenAbout}
+            aria-label="About RetroStereo"
+            title="About RetroStereo"
+            className="flex min-h-[44px] min-w-0 cursor-pointer items-center gap-3 rounded-xl text-left transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
+          >
             <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-[#131724] ring-1 ring-[#d4a96a]/60">
               {!logoError ? (
                 <img
@@ -82,7 +90,7 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
               <span className="text-[#ff8c42]">RETRO</span>
               <span className="text-[#38bdf8]">STEREO</span>
             </span>
-          </div>
+          </button>
 
           <button
             type="button"
@@ -124,9 +132,8 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
               <h1 className="font-display text-3xl xl:text-4xl font-bold uppercase tracking-wide text-white [text-wrap:balance]">
                 No Commercials. Pure Classics.
               </h1>
-              <p className="max-w-lg text-base leading-relaxed text-slate-300">
-                Non-stop English &amp; Spanish hits spanning the 60s, 70s, 80s, 90s, and 2000s.
-                Built for instant listening from retrostereo.vip.
+              <p className="max-w-lg text-sm leading-relaxed text-slate-300">
+                {STATION_CONFIG.DESCRIPTION}
               </p>
               <div className="flex items-center gap-2.5 pt-1 text-xs font-medium text-slate-400">
                 <span className="text-[#ff8c42]">60s · 70s · 80s</span>
@@ -191,7 +198,13 @@ export const MobilePlayerView: React.FC<MobilePlayerViewProps> = ({
           </div>
         ) : (
           <div className="mx-auto flex max-w-6xl items-center justify-center gap-3 py-1 text-[11px] text-slate-500">
-            <span>{STATION_CONFIG.STATION_NAME}</span>
+            <button
+              type="button"
+              onClick={onOpenAbout}
+              className="cursor-pointer text-slate-400 underline-offset-4 transition-colors hover:text-white hover:underline"
+            >
+              About
+            </button>
             <span aria-hidden="true">·</span>
             <span>{STATION_CONFIG.ERAS}</span>
             {onSwitchToLanding && (

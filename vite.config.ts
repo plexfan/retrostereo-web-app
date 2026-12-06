@@ -27,7 +27,7 @@ export default defineConfig(() => {
           name: 'RetroStereo — Live Online Radio',
           short_name: 'RetroStereo',
           description:
-            'No Commercials · Non-Stop English & Spanish Hits from the 60s, 70s, 80s, 90s & 2000s.',
+            'RetroStereo is a 24/7 commercial-free online radio station featuring hand-picked songs from the 1960s, 1970s, 1980s, 1990s, and 2000s in crisp, high-quality stereo sound. Streaming a bilingual blend of Latin Pop, Latin Oldies, Rock en Español, Salsa, Merengue, and Cumbia alongside Classic Rock, R&B, and Disco—curated one track at a time with zero commercials.',
           theme_color: '#0b0d14',
           background_color: '#0b0d14',
           display: 'standalone',

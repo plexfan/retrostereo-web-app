@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
+import {AboutSheet} from './components/AboutSheet';
 import {CastSheet} from './components/CastSheet';
 import {InstallSheet} from './components/InstallSheet';
 import {LandingPage} from './components/LandingPage';
@@ -55,6 +56,7 @@ export default function App() {
   } = usePWAInstall();
 
   const [preferCompactView, setPreferCompactView] = useState<boolean | null>(null);
+  const [isAboutSheetOpen, setIsAboutSheetOpen] = useState(false);
   const [isInstallSheetOpen, setIsInstallSheetOpen] = useState(false);
   const [isCastSheetOpen, setIsCastSheetOpen] = useState(false);
   const [isBannerDismissed, setIsBannerDismissed] = useState<boolean>(() => {
@@ -266,6 +268,7 @@ export default function App() {
           platform={platform}
           onInstallAction={() => void handleInstallAction()}
           onDismissBanner={handleDismissBanner}
+          onOpenAbout={() => setIsAboutSheetOpen(true)}
           onSwitchToLanding={() => {
             setPreferCompactView(false);
             window.scrollTo({top: 0});
@@ -282,6 +285,7 @@ export default function App() {
           onCopyUrl={handleCopyCanonicalUrl}
           onInstallAction={() => void handleInstallAction()}
           onOpenCastGuide={() => setIsCastSheetOpen(true)}
+          onOpenAbout={() => setIsAboutSheetOpen(true)}
           onOpenCompactMode={() => {
             setPreferCompactView(true);
             window.scrollTo({top: 0});
@@ -291,6 +295,14 @@ export default function App() {
           platform={platform}
         />
       )}
+
+      {/* About RetroStereo Modal */}
+      <AboutSheet
+        isOpen={isAboutSheetOpen}
+        onClose={() => setIsAboutSheetOpen(false)}
+        logoError={logoError}
+        onLogoError={() => setLogoError(true)}
+      />
 
       {/* Guided iPhone / Android Install Instructions Sheet */}
       <InstallSheet
